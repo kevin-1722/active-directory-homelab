@@ -1,79 +1,80 @@
-# active-directory-homelab
 # Active Directory Homelab
 
 ## Overview
 
-This project is a hands-on IT infrastructure homelab built using virtual machines and Windows Server. The goal is to simulate a small business IT environment and gain practical experience with Windows Server administration, Active Directory, DNS, DHCP, Group Policy, networking, and PowerShell automation.
+A hands-on Windows Server and Active Directory homelab built using Oracle VirtualBox. This project simulates a small business IT environment and demonstrates practical experience with Windows Server administration, identity management, networking, DNS, PowerShell, Group Policy, and Windows client management.
 
-The environment is designed to include a Windows Server domain controller and Windows client machines connected through an isolated virtual network.
+The environment consists of a Windows Server domain controller and a separate Windows client connected through a virtual network.
 
-## Project Objectives
+## Objectives
 
-- Deploy and configure a Windows Server domain controller.
-- Install and configure Active Directory Domain Services (AD DS).
-- Create and manage an Active Directory domain.
+- Deploy and administer a Windows Server domain controller.
+- Configure Active Directory Domain Services (AD DS).
+- Create and manage domain users, organizational units, and security groups.
 - Configure DNS and DHCP services.
-- Join Windows client machines to the domain.
-- Create and manage domain users, groups, and organizational units.
+- Join Windows client machines to an Active Directory domain.
 - Implement Group Policy Objects (GPOs).
-- Configure network shares and access permissions.
-- Develop PowerShell scripts for administrative tasks.
-- Troubleshoot common Windows Server and Active Directory issues.
+- Configure shared folders and access permissions.
+- Use PowerShell to automate administrative tasks.
+- Test configurations and troubleshoot common IT infrastructure issues.
 
 ## Lab Environment
 
 | Component | Configuration |
 |---|---|
+| Virtualization | Oracle VirtualBox |
 | Domain Controller | DC01 |
-| Active Directory Domain | mydomain.local |
+| Client Machine | CLIENT1 |
+| Server Operating System | Windows Server 2022 |
+| Domain | mydomain.local |
 | NetBIOS Name | MYDOMAIN |
 | Domain Controller IP | 192.168.10.10 |
 | DNS Server | 192.168.10.10 |
-| Internal Virtual Network | LabNet-Internal |
-| Internet Network | NAT-Internet |
-| Planned Client Machine | CLIENT01 |
-| Planned Client IP | 192.168.10.20 |
+| Internal Network | LabNet-Internal |
+| Internet Adapter | NAT-Internet |
+| Domain Users | 1,000 |
 
 ## Technologies
 
-- Windows Server
-- Active Directory Domain Services (AD DS)
+- Windows Server 2022
+- Active Directory Domain Services
 - DNS
 - DHCP
 - Group Policy
 - PowerShell
+- Oracle VirtualBox
 - Windows Client Administration
-- Virtual Machine Networking
+- NTFS and Shared Folder Permissions
 
 ## Project Progress
 
 ### Completed
-- Established the virtual machine lab environment.
-- Configured the domain controller's internal network.
+- Configured virtual machines and virtual networking.
+- Configured the domain controller's network settings.
 - Installed Active Directory Domain Services.
-- Created the `mydomain.local` Active Directory domain.
-- Configured DNS and verified the presence of the domain DNS zones.
+- Promoted the server to a domain controller.
+- Created the `mydomain.local` domain.
+- Configured DNS.
+- Created a separate administrative account.
+- Created 1,000 domain user accounts using PowerShell.
+- Joined a Windows client to the domain.
 
 ### In Progress
-- DNS record verification.
-- Completing and testing network services.
-- Building out the Windows client environment.
+- Organizing users and computers with Organizational Units.
+- Creating and managing security groups.
+- Implementing and testing Group Policy.
+- Configuring shared folders and permissions.
+- Developing administrative PowerShell scripts.
+- Testing and troubleshooting the environment.
 
-### Planned
-- Configure DHCP.
-- Join a Windows client to the domain.
-- Create organizational units, users, and security groups.
-- Implement Group Policy.
-- Configure shared folders and permissions.
-- Develop PowerShell automation scripts.
-- Test domain authentication and troubleshoot common issues.
+## Repository Structure
 
-## Documentation
+- `docs/` - Infrastructure setup, configuration, and troubleshooting documentation.
+- `powershell/` - PowerShell scripts used for administration and automation.
+- `screenshots/` - Screenshots documenting configurations and successful tests.
 
-Detailed setup procedures, configurations, testing results, and troubleshooting notes are maintained in the `docs/` directory.
+## Learning Outcomes
 
-PowerShell scripts are maintained in the `powershell/` directory, with supporting screenshots in the `screenshots/` directory.
+This project provides hands-on experience with Windows Server administration, Active Directory, centralized identity management, network services, user administration, access control, PowerShell automation, and IT troubleshooting.
 
-## Purpose
-
-This project demonstrates practical experience with Windows Server infrastructure, enterprise identity management, network services, system administration, and IT troubleshooting.
+Detailed documentation and testing evidence are maintained throughout the repository.
