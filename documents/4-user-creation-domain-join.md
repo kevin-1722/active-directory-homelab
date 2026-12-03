@@ -1,78 +1,174 @@
-# 04 - User Creation and Domain Join
+# 04 - Active Directory User Creation and Domain Join
 
 ## Objective
 
-Create a large number of Active Directory user accounts using PowerShell and connect a Windows client to the domain.
+Automate the creation of Active Directory user accounts using PowerShell and configure a separate Windows client to join the domain.
 
-## Bulk User Creation
+## 1. Bulk User Account Creation
 
-PowerShell was used to automate the creation of 1,000 domain user accounts.
+PowerShell was used to automate the creation of approximately 1,000 Active Directory user accounts.
 
-The Active Directory PowerShell module provides cmdlets for managing directory objects without manually creating each account through the graphical interface.
+The script uses a text file (`names.txt`) containing first and last names as its input. Instead of manually creating accounts through Active Directory Users and Computers (ADUC), PowerShell processes the list and creates accounts automatically.
 
-Bulk user creation demonstrates how administrators can automate repetitive account provisioning tasks.
+### Script Workflow
 
-The script used during the initial setup should be maintained in the `powershell/` directory.
+The primary script, `1_CREATE_USERS.ps1`, performs the following operations:
 
-## Administrative Account
+1. Defines a default password for the accounts.
+2. Reads names from `names.txt` using `Get-Content`.
+3. Converts the password into a SecureString using `ConvertTo-SecureString`.
+4. Creates an Organizational Unit named `_USERS`.
+5. Uses a `foreach` loop to process each name in the input file.
+6. Separates first and last names using the `Split()` method.
+7. Generates usernames using the first initial of the first name followed by the last name.
+8. Creates each account using `New-ADUser`.
+9. Enables the accounts and places them inside the `_USERS` OU.
 
-A separate administrative user account was created and added to the Domain Admins security group.
+### Example
 
-This account was used for domain administration instead of relying exclusively on the built-in Administrator account.
+| Attribute | Value |
+|---|---|
+| First Name | Seed |
+| Last Name | Beater |
+| Generated Username | sbeater |
+| Given Name | seed |
+| Surname | beater |
+| Organizational Unit | _USERS |
 
-## Windows Client Domain Join
+### Important PowerShell Commands
 
-CLIENT1 was configured to communicate with DC01 through the internal virtual network.
+**Get-Content**
 
-The client was then joined to the `mydomain.local` domain.
+Reads names from an external text file.
 
-A domain join establishes a trust relationship between the client computer and the Active Directory domain, allowing domain authentication and centralized management.
+```powershell
+$USER_FIRST_LAST_LIST = Get-Content .\names.txt
+```
 
-## Domain Authentication
+**New-ADOrganizationalUnit**
 
-After joining the domain, the client can authenticate users using their domain credentials.
+Creates an Organizational Unit to organize user accounts.
 
-This demonstrates centralized authentication instead of relying exclusively on local Windows accounts.
+```powershell
+New-ADOrganizationalUnit -Name _USERS
+```
 
-## Key Concepts Learned
+**foreach**
 
-### Domain Users
+Loops through each entry in the names file.
 
-Domain user accounts are centrally managed through Active Directory and can be used to authenticate across domain-joined computers.
+```powershell
+foreach ($n in $USER_FIRST_LAST_LIST) {
+    # Process each name
+}
+```
 
-### PowerShell Automation
+**New-ADUser**
 
-PowerShell allows administrators to automate repetitive tasks such as bulk account creation, account reporting, and user management.
+Creates a new Active Directory user account with the specified attributes.
 
-### Domain Join
+```powershell
+New-ADUser -AccountPassword $password `
+           -GivenName $first `
+           -Surname $last `
+           -DisplayName $username `
+           -Name $username `
+           -EmployeeID $username `
+           -PasswordNeverExpires $true `
+           -Path "ou=_USERS,$(([ADSI]"").distinguishedName)" `
+           -Enabled $true
+```
 
-Joining a computer to a domain allows it to participate in the organization's centralized authentication and administration environment.
+## 2. Password and Security Considerations
 
-### Domain Admins
+The original demonstration script assigns the same initial password to all generated accounts and configures `PasswordNeverExpires` as `$true`.
 
-Domain Admins is a privileged security group whose members have extensive administrative permissions across the domain.
+This demonstrates automated account provisioning, but it is not a recommended production security configuration.
 
-## Verification
+In a real business environment, administrators should use secure, unique initial passwords, enforce appropriate password policies, and require users to change temporary passwords when appropriate.
 
-Useful commands for validating the environment:
+**Security note:** The original tutorial script contains a hardcoded password. The published GitHub version should replace it with a safe demonstration value or a secure credential input method. Never publish actual account credentials.
+
+## 3. Windows Client Domain Join
+
+A separate Windows client virtual machine was configured to communicate with DC01 through the internal virtual network.
+
+The client was joined to the `mydomain.local` Active Directory domain.
+
+A domain join allows the client to participate in centralized authentication and administration.
+
+Once joined, domain users can authenticate using their Active Directory credentials rather than relying exclusively on local Windows accounts.
+
+## 4. Domain Authentication and Administration
+
+The lab includes a separate administrative account that was added to the Domain Admins security group.
+
+This account provides administrative access to manage domain users, computers, and other Active Directory resources.
+
+The Windows client can be used to test domain authentication and centralized management.
+
+## 5. Verification
+
+The following commands can be used to validate account creation and domain functionality.
+
+**Count Active Directory user accounts:**
 
 ```powershell
 Get-ADUser -Filter * | Measure-Object
-Get-ADComputer -Filter *
-whoami
-systeminfo
 ```
 
-On CLIENT1, additional verification:
+**View domain users:**
 
 ```powershell
-whoami /user
-echo %USERDOMAIN%
+Get-ADUser -Filter * | Select-Object Name, SamAccountName
+```
+
+**View Active Directory computers:**
+
+```powershell
+Get-ADComputer -Filter *
+```
+
+**Identify the currently logged-in user:**
+
+```powershell
+whoami
+```
+
+**Identify the domain controller:**
+
+```powershell
 nltest /dsgetdc:mydomain.local
 ```
 
-These commands can help verify account information, domain membership, and domain controller discovery.
+These commands help verify account creation, computer objects, domain authentication, and domain controller discovery.
+
+## 6. Key Concepts Learned
+
+- PowerShell can automate repetitive administrative tasks.
+- Active Directory user accounts represent individual identities within a domain.
+- Organizational Units provide logical organization for directory objects.
+- The `foreach` loop allows scripts to process large datasets.
+- The Active Directory PowerShell module provides cmdlets for managing users and computers.
+- Domain joining establishes centralized authentication and management.
+- Administrative security groups control privileged access to domain resources.
+
+## 7. Future Improvements
+
+- Add error handling for duplicate usernames and failed account creation.
+- Avoid hardcoded passwords.
+- Implement secure initial password assignment.
+- Generate account creation reports.
+- Automate additional user administration tasks.
 
 ## Screenshots
 
-See the `screenshots/` directory for evidence of bulk account creation, Active Directory users, the domain join process, and successful domain authentication.
+Supporting evidence is maintained in the `screenshots/` directory.
+
+Recommended evidence:
+- Active Directory `_USERS` Organizational Unit.
+- List of created domain accounts.
+- PowerShell account creation process.
+- Account count verification.
+- Windows client domain membership.
+- Successful domain authentication.
