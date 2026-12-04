@@ -50,7 +50,25 @@ nslookup -type=SRV _ldap._tcp.dc._msdcs.mydomain.local
 
 The last command asks DNS where the domain controller's LDAP service lives, which is exactly the lookup a client performs when it joins the domain.
 
-[ADD: paste the output of the SRV lookup (it should list DC01), or delete this line.]
+Output from DC01:
+
+```text
+C:\Windows\system32> nslookup -type=SRV _ldap._tcp.dc._msdcs.mydomain.local
+Server:  localhost
+Address:  ::1
+
+_ldap._tcp.dc._msdcs.mydomain.local     SRV service location:
+          priority       = 0
+          weight         = 100
+          port           = 389
+          svr hostname   = dc01.mydomain.local
+dc01.mydomain.local     internet address = 10.0.2.15
+dc01.mydomain.local     internet address = 192.168.10.10
+```
+
+The lookup returns DC01 as the host for the domain's LDAP service on port 389, so DNS is publishing the records clients use to find the domain controller.
+
+DC01 appears with two addresses because it has two network adapters (see [doc 02](2-network-setup.md)). `192.168.10.10` is the internal lab address that COMPUTER1 uses. `10.0.2.15` belongs to the NAT adapter, which only exists for internet access.
 
 ## What I Took Away
 
