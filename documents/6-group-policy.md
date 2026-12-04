@@ -2,14 +2,14 @@
 
 ## Overview
 
-Implemented Group Policy Objects in a Windows Server 2022 Active Directory environment to enforce domain password requirements, improve workstation security, and automate department-specific network drive mappings.
+Implemented four Group Policy Objects in a Windows Server 2022 Active Directory environment to enforce domain password requirements, improve workstation security, automate department-specific network drive mappings, and centralize user document storage.
 
 ### Group Policy Objects
 
 1. Domain Password and Account Policies
 2. Workstation Security Baseline
 3. Department Drive Mapping
-4. Folder Redirection *(planned)*
+4. Folder Redirection
 
 ---
 
@@ -30,7 +30,7 @@ Establish domain-wide password requirements and account lockout settings to impr
 | Maximum password age | 90 days |
 | Minimum password age | 1 day |
 | Minimum password length | 8 characters |
-| Password must meet complexity requirements | Enabled |
+| Password complexity | Enabled |
 | Store passwords using reversible encryption | Disabled |
 
 ### Account Lockout Policy
@@ -149,25 +149,16 @@ Automatically map department-specific network shares to users based on their Act
 
 **Resolution:**
 - Corrected the Item-Level Targeting security group selection for the IT mapping.
-- Applied the corrected configuration and verified the drive appeared automatically at user sign-in.
+- Applied the corrected configuration and verified the drive appeared automatically.
 - Configured and tested the remaining HR, Finance, and Sales mappings.
 
-**Final Verification:**
+### Verification
+
 - Confirmed all four department mappings appeared for their intended users.
 - Tested creating and editing a text file through a mapped department drive.
 - Signed in as another user in the same department and confirmed the file and its changes were accessible.
 
 **Result:** Successfully implemented and verified automated department-specific network drive mapping using Group Policy Preferences and Active Directory security group targeting.
-
-### Verification
-
-- Confirmed the GPO appeared in the IT user's applied Group Policy Objects.
-- Confirmed the IT user was a member of `GG_IT`.
-- Verified that the IT network share was accessible at `\\DC01\IT`.
-- Confirmed that the I: drive appeared automatically after correcting the Item-Level Targeting configuration.
-- Additional department testing: HR, Finance, and Sales.
-
-**Department testing results:** To be completed after verifying each department account receives its intended drive mapping.
 
 ### Screenshots
 
@@ -182,10 +173,98 @@ Automatically map department-specific network shares to users based on their Act
 
 ## 4. Folder Redirection
 
-**Status:** Planned
+**GPO Name:** `GPO - Folder Redirection`  
+**Linked To:** `Departments` OU
 
 ### Objective
 
-Configure Folder Redirection through Group Policy to store users' designated folders on a centralized network location.
+Centralize user Documents folders on the domain controller using Group Policy Folder Redirection, allowing users to access their documents through a network location instead of relying exclusively on local workstation storage.
 
-Implementation and verification details will be added after configuration.
+### Centralized Storage Configuration
+
+**Server:** DC01  
+**Physical Folder:** `C:\Shares\UserFolders`  
+**Network Share:** `\\DC01\UserFolders$`
+
+The `$` suffix makes the network share hidden from casual network browsing.
+
+### Folder Permissions
+
+Configured NTFS permissions on the `UserFolders` root directory:
+
+| Account | Permission | Applies To |
+|---|---|---|
+| SYSTEM | Full Control | Root folder and contents |
+| Administrators | Full Control | Root folder and contents |
+| CREATOR OWNER | Full Control | Subfolders and files only |
+| Authenticated Users | Special permissions | This folder only |
+
+Authenticated Users were granted permissions to traverse the folder, list/read the root directory, and create folders without receiving general access to other users' folder contents.
+
+The share permissions were configured with Everyone granted Full Control, while NTFS permissions provide the more restrictive access controls.
+
+### Folder Redirection Settings
+
+| Setting | Configuration |
+|---|---|
+| Redirected Folder | Documents |
+| Target | Basic – Redirect everyone's folder to the same location |
+| Target Folder Location | Create a folder for each user under the root path |
+| Root Path | `\\DC01\UserFolders$` |
+| Grant user exclusive rights | Disabled |
+| Move contents of Documents | Enabled |
+| Policy Removal | Leave the folder in the new location |
+
+### Implementation
+
+- Created the `C:\Shares\UserFolders` directory on DC01.
+- Shared the directory as `UserFolders$`.
+- Configured NTFS permissions to support individual user folders.
+- Created and linked the Folder Redirection GPO to the Departments OU.
+- Configured Documents Folder Redirection under User Configuration > Policies > Windows Settings > Folder Redirection.
+- Set the network root path to `\\DC01\UserFolders$`.
+- Enabled moving existing Documents contents to the redirected location.
+
+### Verification
+
+**IT User:**
+- Signed in as the IT user `clevett` on COMPUTER1.
+- Applied Group Policy using `gpupdate /force`.
+- Verified the Documents Location tab pointed to the redirected network path.
+- Created a test file in Documents.
+- Confirmed the test file appeared in the corresponding folder on DC01.
+
+**HR User:**
+- Signed in using an HR department account.
+- Verified the Documents folder redirected to a separate user-specific network folder.
+- Confirmed the redirected folder was created on DC01.
+
+**Additional Department Testing:** Finance and Sales were configured under the same GPO but were not independently tested.
+
+### Result
+
+Successfully configured centralized Documents Folder Redirection using Group Policy, with separate user-specific folders stored on the domain controller.
+
+### Screenshots
+
+- `screenshots/gpo-folder-redirection-settings.png`
+- `screenshots/gpo-folder-redirection-share.png`
+- `screenshots/gpo-folder-redirection-permissions.png`
+- `screenshots/gpo-folder-redirection-IT.png`
+- `screenshots/gpo-folder-redirection-HR.png`
+- `screenshots/gpo-folder-redirection-files.png`
+
+---
+
+## Project Summary
+
+Implemented four Group Policy Objects in a Windows Server 2022 Active Directory domain.
+
+The project demonstrates:
+
+- Domain password and account lockout policy management.
+- Workstation security configuration through Computer Configuration.
+- Department-specific network drive mapping through Group Policy Preferences and security group targeting.
+- Centralized user Documents storage through Folder Redirection.
+- Policy application and verification using `gpupdate`, `gpresult`, PowerShell, and functional file access testing.
+- Troubleshooting Group Policy configuration issues.
