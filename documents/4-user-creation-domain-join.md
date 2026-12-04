@@ -2,27 +2,25 @@
 
 ## Objective
 
-Automate the creation of Active Directory user accounts using PowerShell and configure a separate Windows client to join the domain.
+Automate the creation of Active Directory user accounts with PowerShell, then join a separate Windows client to the domain.
 
 ## 1. Bulk User Account Creation
 
-PowerShell was used to automate the creation of approximately 1,000 Active Directory user accounts.
+I used PowerShell to create approximately 1,000 Active Directory user accounts instead of making them one at a time in Active Directory Users and Computers (ADUC).
 
-The script uses a text file (`names.txt`) containing first and last names as its input. Instead of manually creating accounts through Active Directory Users and Computers (ADUC), PowerShell processes the list and creates accounts automatically.
+The script (`1_CREATE_USERS.ps1`) comes from the tutorial credited in the README, so I explain how each part works here rather than republishing it. It reads first and last names from a text file (`names.txt`) and creates one account per line.
 
 ### Script Workflow
 
-The primary script, `1_CREATE_USERS.ps1`, performs the following operations:
-
 1. Defines a default password for the accounts.
-2. Reads names from `names.txt` using `Get-Content`.
-3. Converts the password into a SecureString using `ConvertTo-SecureString`.
+2. Reads the names from `names.txt` with `Get-Content`.
+3. Converts the password to a SecureString with `ConvertTo-SecureString`.
 4. Creates an Organizational Unit named `_USERS`.
-5. Uses a `foreach` loop to process each name in the input file.
-6. Separates first and last names using the `Split()` method.
-7. Generates usernames using the first initial of the first name followed by the last name.
-8. Creates each account using `New-ADUser`.
-9. Enables the accounts and places them inside the `_USERS` OU.
+5. Uses a `foreach` loop to process each name.
+6. Splits each entry into first and last name with `Split()`.
+7. Builds the username from the first initial plus the last name.
+8. Creates each account with `New-ADUser`.
+9. Enables the account and places it in the `_USERS` OU.
 
 ### Example
 
@@ -31,31 +29,23 @@ The primary script, `1_CREATE_USERS.ps1`, performs the following operations:
 | First Name | Seed |
 | Last Name | Beater |
 | Generated Username | sbeater |
-| Given Name | seed |
-| Surname | beater |
 | Organizational Unit | _USERS |
 
-### Important PowerShell Commands
+### Key PowerShell Commands
 
-**Get-Content**
-
-Reads names from an external text file.
+**Get-Content** reads the names from the external file:
 
 ```powershell
 $USER_FIRST_LAST_LIST = Get-Content .\names.txt
 ```
 
-**New-ADOrganizationalUnit**
-
-Creates an Organizational Unit to organize user accounts.
+**New-ADOrganizationalUnit** creates the OU that holds the new accounts:
 
 ```powershell
 New-ADOrganizationalUnit -Name _USERS
 ```
 
-**foreach**
-
-Loops through each entry in the names file.
+**foreach** loops through every entry in the names file:
 
 ```powershell
 foreach ($n in $USER_FIRST_LAST_LIST) {
@@ -63,9 +53,7 @@ foreach ($n in $USER_FIRST_LAST_LIST) {
 }
 ```
 
-**New-ADUser**
-
-Creates a new Active Directory user account with the specified attributes.
+**New-ADUser** creates the account with the generated attributes:
 
 ```powershell
 New-ADUser -AccountPassword $password `
@@ -81,44 +69,37 @@ New-ADUser -AccountPassword $password `
 
 ## 2. Password and Security Considerations
 
-The original demonstration script assigns the same initial password to all generated accounts and configures `PasswordNeverExpires` as `$true`.
+The tutorial script gives every account the same initial password and sets `PasswordNeverExpires` to `$true`. That is fine for demonstrating automation in a lab, but it is not a production configuration. In a real environment I would use unique initial passwords, enforce a password policy (I do this with Group Policy in [doc 06](6-group-policy.md)), and require users to change a temporary password at first sign-in.
 
-This demonstrates automated account provisioning, but it is not a recommended production security configuration.
-
-In a real business environment, administrators should use secure, unique initial passwords, enforce appropriate password policies, and require users to change temporary passwords when appropriate.
-
-**Security note:** The original tutorial script contains a hardcoded password. The published GitHub version should replace it with a safe demonstration value or a secure credential input method. Never publish actual account credentials.
+The shared password is intentionally left out of this repository.
 
 ## 3. Windows Client Domain Join
 
-A separate Windows client virtual machine was configured to communicate with DC01 through the internal virtual network.
+I configured a separate Windows 11 virtual machine, COMPUTER1, to reach DC01 over the internal network and joined it to the `mydomain.local` domain. Once joined, domain users can sign in with their Active Directory credentials instead of only local Windows accounts, and the machine can be managed centrally.
 
-The client was joined to the `mydomain.local` Active Directory domain.
+The screenshot below shows COMPUTER1 with the full device name `COMPUTER1.mydomain.local`, signed in with a domain account.
 
-A domain join allows the client to participate in centralized authentication and administration.
+## 4. Verification
 
-Once joined, domain users can authenticate using their Active Directory credentials rather than relying exclusively on local Windows accounts.
+- Confirmed the generated accounts in ADUC (screenshot below).
+- Confirmed COMPUTER1 shows the full domain name and accepts domain sign-ins.
 
-## 4. Domain Authentication and Administration
+The account total can also be checked from PowerShell (the count includes built-in accounts, so it will be slightly above 1,000):
 
-The lab includes a separate administrative account that was added to the Domain Admins security group.
+```powershell
+(Get-ADUser -Filter *).Count
+```
 
-This account provides administrative access to manage domain users, computers, and other Active Directory resources.
+## 5. What I Took Away
 
-The Windows client can be used to test domain authentication and centralized management.
-
-## 5. Key Concepts Learned
-
-- PowerShell can automate repetitive administrative tasks.
-- Active Directory user accounts represent individual identities within a domain.
-- Organizational Units provide logical organization for directory objects.
-- The `foreach` loop allows scripts to process large datasets.
-- The Active Directory PowerShell module provides cmdlets for managing users and computers.
-- Domain joining establishes centralized authentication and management.
-- Administrative security groups control privileged access to domain resources.
+- PowerShell can turn hours of repetitive admin work into a short script.
+- A `foreach` loop is what lets one script process a whole list of users.
+- OUs give directory objects a logical structure, which matters later for Group Policy.
+- The Active Directory PowerShell module provides the cmdlets for managing users and computers.
+- Joining a domain is what brings a client under centralized authentication and management.
+- A script that works is not automatically a script that is safe to use in production. The shared password and non-expiring accounts are a good example.
 
 ## Screenshots
 
-- [Active Directory User Accounts](../screenshot/04-ad-users.png)
-- [Windows Client Domain Join](../screenshot/06-client-domain-join.png)
-
+- [Active Directory User Accounts](../screenshot/04-ad-users.png) – The provisioned accounts in ADUC.
+- [Windows Client Domain Join](../screenshot/06-client-domain-join.png) – COMPUTER1 as `COMPUTER1.mydomain.local`, signed in as a domain user.
