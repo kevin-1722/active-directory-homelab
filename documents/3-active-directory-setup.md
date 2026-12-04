@@ -2,19 +2,15 @@
 
 ## Objective
 
-Install Active Directory Domain Services, promote the Windows Server machine to a domain controller, create an Active Directory domain, and configure DNS.
+Install Active Directory Domain Services, promote the Windows Server machine to a domain controller, create the domain, and configure DNS.
 
 ## AD DS Installation
 
-The Active Directory Domain Services server role was installed on DC01 using Windows Server Manager.
-
-AD DS provides centralized management of domain identities, computers, groups, and authentication.
-
-After installing the role, the server was promoted to a domain controller.
+I installed the Active Directory Domain Services role on DC01 through Server Manager, then promoted the server to a domain controller. AD DS provides the centralized management of identities, computers, groups, and authentication that the rest of the lab builds on.
 
 ## Domain Creation
 
-The new forest option was used to establish a new Active Directory environment.
+I chose the **new forest** option to create a fresh Active Directory environment.
 
 | Setting | Value |
 |---|---|
@@ -22,36 +18,28 @@ The new forest option was used to establish a new Active Directory environment.
 | Domain Name | mydomain.local |
 | NetBIOS Name | MYDOMAIN |
 
-The domain controller provides centralized authentication and directory services for domain-joined machines.
+DC01 now provides authentication and directory services for every domain-joined machine.
 
 ## DNS Configuration
 
-DNS was configured as part of the domain controller deployment.
+DNS was configured as part of the domain controller deployment. DNS translates names into IP addresses, and Active Directory uses DNS service (SRV) records to help computers locate domain controllers and services such as LDAP and Kerberos.
 
-DNS translates domain names into IP addresses and allows computers to locate network services.
-
-Active Directory relies on DNS service records (SRV records) to locate domain controllers and services such as LDAP and Kerberos.
-
-The following DNS zones were observed in DNS Manager:
+In DNS Manager I confirmed these zones were present:
 
 - `mydomain.local`
 - `_msdcs.mydomain.local`
 
-The `_msdcs` zone contains records used to locate domain controllers and other Active Directory services.
+The `_msdcs` zone holds the records used to locate domain controllers and other Active Directory services.
 
 ## Administrative Account
 
-A separate administrative account was created rather than relying exclusively on the built-in Administrator account.
-
-The account was added to the Domain Admins security group to provide domain administration privileges.
-
-This account was then used to sign in to the domain environment.
+I created a separate administrative account and added it to the **Domain Admins** group instead of relying only on the built-in Administrator account. A named account makes administrative activity traceable to a specific identity, and it keeps the built-in account from being the only way in. I used this account to sign in to the domain environment.
 
 ## Verification
 
-The DNS service was confirmed to be running, and the domain DNS zones were visible in DNS Manager.
+I confirmed the DNS service was running and that the domain zones were visible in DNS Manager.
 
-Useful verification commands:
+Commands for verifying DNS and service discovery:
 
 ```powershell
 Get-Service DNS
@@ -60,18 +48,18 @@ nslookup mydomain.local
 nslookup -type=SRV _ldap._tcp.dc._msdcs.mydomain.local
 ```
 
-The LDAP SRV lookup should be tested and its result documented as part of the validation process.
+The last command asks DNS where the domain controller's LDAP service lives, which is exactly the lookup a client performs when it joins the domain.
 
-## Key Concepts Learned
+[ADD: paste the output of the SRV lookup (it should list DC01), or delete this line.]
+
+## What I Took Away
 
 - AD DS provides centralized identity and resource management.
 - Domain controllers authenticate domain users and computers.
-- DNS is essential for Active Directory service discovery.
-- DNS SRV records help clients locate domain services.
-- Administrative accounts and security groups control administrative privileges.
+- DNS is essential for Active Directory service discovery, and SRV records are how clients find domain services.
+- A separate named admin account plus Domain Admins membership is a cleaner way to hold administrative privileges than leaning on the built-in Administrator.
 
 ## Screenshots
 
-- [Active Directory Domain Services and Domain Controller](../screenshot/03-adds-dc.png)
-- [DNS Configuration and Zones](../screenshot/05-dns-configuration.png)
-
+- [Active Directory Domain Services and Domain Controller](../screenshot/03-adds-dc.png) – AD DS installed and DC01 promoted to a domain controller.
+- [DNS Configuration and Zones](../screenshot/05-dns-configuration.png) – DNS Manager showing the `mydomain.local` and `_msdcs` zones.
