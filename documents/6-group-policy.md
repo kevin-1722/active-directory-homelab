@@ -255,7 +255,7 @@ Successfully configured centralized Documents Folder Redirection using Group Pol
 
 ---
 
-## Project Summary
+## GPO Summary
 
 Implemented four Group Policy Objects in a Windows Server 2022 Active Directory domain.
 
