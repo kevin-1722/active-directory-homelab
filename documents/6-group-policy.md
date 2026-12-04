@@ -248,10 +248,8 @@ Successfully configured centralized Documents Folder Redirection using Group Pol
 ### Screenshots
 
 - `screenshots/gpo-folder-redirection-settings.png`
-- `screenshots/gpo-folder-redirection-share.png`
-- `screenshots/gpo-folder-redirection-permissions.png`
-- `screenshots/gpo-folder-redirection-IT.png`
-- `screenshots/gpo-folder-redirection-HR.png`
+- `screenshots/gpo-folder-redirection-shares.png`
+- `screenshots/gpo-folder-redirection-test.png`
 - `screenshots/gpo-folder-redirection-files.png`
 
 ---
