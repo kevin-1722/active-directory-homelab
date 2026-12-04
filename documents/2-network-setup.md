@@ -28,7 +28,7 @@ I also installed the DHCP Server role on DC01 and created a scope for the intern
 
 ## Routing and Remote Access (NAT)
 
-I installed Routing and Remote Access (RRAS) on DC01 and configured NAT, with the NAT-Internet adapter set as the public interface ("Connect to the Internet" enabled). This turns DC01 into the lab's router: it forwards traffic from the internal lab network out through its NAT adapter. COMPUTER1's default gateway is DC01 (`192.168.10.10`), which it receives from DHCP.
+I installed Routing and Remote Access (RRAS) on DC01 and configured NAT, with the NAT-Internet adapter set as the public interface ("Connect to the Internet" enabled). This turns DC01 into the lab's router: it forwards traffic from the internal lab network out through its NAT adapter. COMPUTER1's default gateway is DC01 (`192.168.10.10`), which it receives from DHCP. I confirmed that both DC01 and COMPUTER1 can access the internet, which shows the NAT routing works.
 
 DC01 itself stays on a static address, so the server that hands out addresses never changes address. Clients get dynamic addresses and servers get static ones.
 
