@@ -20,11 +20,15 @@ I configured two virtual network adapters on DC01:
 | NAT-Internet | Provides internet connectivity through VirtualBox NAT. |
 | LabNet-Internal | Provides communication between the virtual machines within the lab. |
 
-I used an internal network for domain traffic so the lab stays isolated from my physical home network. The NAT adapter is there only so the server can reach the internet.
+I used an internal network for domain traffic so the lab stays isolated from my physical home network. The NAT adapter gives DC01 internet access, and DC01 shares that connection with the lab through NAT routing (see below).
 
 ## DHCP
 
-I also installed the DHCP Server role on DC01 and created a scope for the internal lab network (`192.168.10.0`) that hands out addresses from `192.168.10.100` to `192.168.10.200`. COMPUTER1 receives its address automatically from this server instead of having one typed in by hand, and it received `192.168.10.100`, the first address in the pool. DC01's own static address (`192.168.10.10`) sits outside that range, so the two can't collide.
+I also installed the DHCP Server role on DC01 and created a scope for the internal lab network (`192.168.10.0`) that hands out addresses from `192.168.10.100` to `192.168.10.200`. COMPUTER1 receives its address automatically from this server instead of having one typed in by hand, and it received `192.168.10.100`, the first address in the pool. DC01's own static address (`192.168.10.10`) sits outside that range, so the two can't collide. The scope options hand out DC01 as the default gateway (option 003, `192.168.10.10`) and the domain name `mydomain.local` (option 015).
+
+## Routing and Remote Access (NAT)
+
+I installed Routing and Remote Access (RRAS) on DC01 and configured NAT, with the NAT-Internet adapter set as the public interface ("Connect to the Internet" enabled). This turns DC01 into the lab's router: it forwards traffic from the internal lab network out through its NAT adapter. COMPUTER1's default gateway is DC01 (`192.168.10.10`), which it receives from DHCP.
 
 DC01 itself stays on a static address, so the server that hands out addresses never changes address. Clients get dynamic addresses and servers get static ones.
 
@@ -43,7 +47,7 @@ DC01 is its own DNS server because Active Directory depends on DNS to locate dom
 
 ## Client Network Configuration
 
-COMPUTER1 connects to DC01 over the internal virtual network and gets its IP address from DC01's DHCP server. It has to use DC01 (`192.168.10.10`) as its DNS server, because that is where the domain's DNS records live. If the client used a different DNS server, it could not find the domain controller to join the domain.
+COMPUTER1 connects to DC01 over the internal virtual network and gets its IP address and default gateway (`192.168.10.10`) from DC01's DHCP server. It has to use DC01 as its DNS server, because that is where the domain's DNS records live. If the client used a different DNS server, it could not find the domain controller to join the domain.
 
 ## Key Concepts
 
