@@ -111,3 +111,9 @@ Successfully created a departmental OU structure and four Global Security Groups
 Organized selected domain user accounts into their respective departmental OUs and assigned users to the matching security groups.
 
 This structure provided the foundation for the next phase of the project, where these security groups were used to configure departmental file-sharing permissions and restrict access to shared resources.
+
+## Screenshots
+
+- [Active Directory Organizational Unit Structure](../screenshot/07-ou-structure.png)
+- [Departmental Security Groups](../screenshot/08-security-groups.png)
+- [IT Security Group Membership](../screenshot/09-gg-it-membership.png)
