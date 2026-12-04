@@ -107,43 +107,7 @@ This account provides administrative access to manage domain users, computers, a
 
 The Windows client can be used to test domain authentication and centralized management.
 
-## 5. Verification
-
-The following commands can be used to validate account creation and domain functionality.
-
-**Count Active Directory user accounts:**
-
-```powershell
-Get-ADUser -Filter * | Measure-Object
-```
-
-**View domain users:**
-
-```powershell
-Get-ADUser -Filter * | Select-Object Name, SamAccountName
-```
-
-**View Active Directory computers:**
-
-```powershell
-Get-ADComputer -Filter *
-```
-
-**Identify the currently logged-in user:**
-
-```powershell
-whoami
-```
-
-**Identify the domain controller:**
-
-```powershell
-nltest /dsgetdc:mydomain.local
-```
-
-These commands help verify account creation, computer objects, domain authentication, and domain controller discovery.
-
-## 6. Key Concepts Learned
+## 5. Key Concepts Learned
 
 - PowerShell can automate repetitive administrative tasks.
 - Active Directory user accounts represent individual identities within a domain.
