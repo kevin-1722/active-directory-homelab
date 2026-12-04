@@ -15,6 +15,7 @@ The environment consists of:
 - An internal virtual network for communication between the server and client.
 - A NAT network adapter on the server for internet connectivity.
 - **DHCP** on DC01, which hands COMPUTER1 its IP address automatically.
+- **Routing and Remote Access (NAT)** on DC01, which routes the lab's traffic out through its NAT adapter.
 
 ## Domain Information
 
