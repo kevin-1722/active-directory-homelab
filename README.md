@@ -26,7 +26,7 @@ The base lab (VirtualBox setup, domain controller, DNS, bulk user creation, and 
 - **Server OS:** Windows Server 2022
 - **Client OS:** Windows 11
 - **Directory Services:** Active Directory Domain Services (AD DS)
-- **Networking:** TCP/IP, DNS, DHCP, NAT, Internal Networking
+- **Networking:** TCP/IP, DNS, DHCP, RRAS/NAT, Internal Networking
 - **Administration:** PowerShell, Active Directory Users and Computers
 - **Management:** Group Policy Management, SMB File Sharing, NTFS Permissions
 
@@ -41,13 +41,14 @@ The base lab (VirtualBox setup, domain controller, DNS, bulk user creation, and 
 | Domain Controller IP | `192.168.10.10` |
 | DNS Server | `192.168.10.10` |
 | DHCP | Scope on DC01 for `192.168.10.0`, address pool `192.168.10.100` to `192.168.10.200` |
+| Routing | RRAS with NAT on DC01 (public interface: NAT-Internet); COMPUTER1 gateway: `192.168.10.10` |
 | Virtual Network | NAT + Internal Network (`LabNet-Internal`) |
 | Domain Users | Approximately 1,000 |
 
 ```text
 Host PC (Oracle VirtualBox)
 │
-├── DC01  (Windows Server 2022, domain controller + DNS + DHCP)
+├── DC01  (Windows Server 2022, domain controller + DNS + DHCP + RRAS/NAT)
 │     ├── LabNet-Internal adapter  192.168.10.10 (static)
 │     └── NAT-Internet adapter     internet access
 │
@@ -59,7 +60,7 @@ Host PC (Oracle VirtualBox)
 
 **Active Directory & User Administration**
 - Installed Active Directory Domain Services and DNS, created the `mydomain.local` domain, and promoted DC01 to a domain controller.
-- Configured a DHCP scope on DC01 so COMPUTER1 receives its IP address automatically.
+- Configured DHCP and Routing and Remote Access (NAT) on DC01 so COMPUTER1 receives its IP address and default gateway automatically.
 - Used PowerShell to automate the creation of approximately 1,000 domain user accounts.
 - Organized users into departmental Organizational Units (OUs).
 - Created four Global Security Groups: `GG_IT`, `GG_HR`, `GG_Finance`, and `GG_Sales`.
@@ -118,7 +119,7 @@ Each guide covers what I configured, why, how I verified it, and what I learned,
 | Document | Description |
 |---|---|
 | [01 - Lab Overview](documents/1-lab-overview.md) | Project purpose, architecture, and domain information |
-| [02 - Virtual Machine and Network Setup](documents/2-network-setup.md) | VirtualBox configuration, network setup, and DHCP |
+| [02 - Virtual Machine and Network Setup](documents/2-network-setup.md) | VirtualBox configuration, network setup, DHCP, and NAT routing |
 | [03 - Active Directory and DNS Setup](documents/3-active-directory-setup.md) | Domain controller deployment and DNS |
 | [04 - User Creation and Domain Join](documents/4-user-creation-domain-join.md) | PowerShell user provisioning and domain joining |
 | [05 - Organizational Units and Security Groups](documents/5-organizational-units-and-groups.md) | OU structure and department security groups |
