@@ -1,15 +1,15 @@
-# Group Policy Management (GPO)
+# 06 - Group Policy Management
 
 ## Overview
 
-Implemented four Group Policy Objects in a Windows Server 2022 Active Directory environment to enforce domain password requirements, improve workstation security, automate department-specific network drive mappings, and centralize user document storage.
-
-### Group Policy Objects
+I implemented four Group Policy Objects (GPOs) in the Windows Server 2022 domain to enforce password requirements, harden workstations, automate department drive mappings, and centralize user document storage.
 
 1. Domain Password and Account Policies
 2. Workstation Security Baseline
 3. Department Drive Mapping
 4. Folder Redirection
+
+Each GPO is linked to the OU where it should apply, which is why the OU structure in [doc 05](5-organizational-units-and-groups.md) matters.
 
 ---
 
@@ -20,7 +20,7 @@ Implemented four Group Policy Objects in a Windows Server 2022 Active Directory 
 
 ### Objective
 
-Establish domain-wide password requirements and account lockout settings to improve account security.
+Set domain-wide password requirements and account lockout rules to improve account security.
 
 ### Password Policy
 
@@ -41,15 +41,17 @@ Establish domain-wide password requirements and account lockout settings to impr
 | Account lockout duration | 20 minutes |
 | Reset account lockout counter after | 20 minutes |
 
+**Note:** These values are a lab baseline. Current guidance (for example NIST SP 800-63B) favors longer minimum lengths and less forced rotation than the 8-character minimum and 90-day maximum age used here. In a production environment I would review these values against current guidance and the organization's requirements.
+
 ### Verification
 
-- Applied the policy using `gpupdate /force`.
-- Used `gpresult /r /scope computer` to verify the GPO was applied.
+- Applied the policy with `gpupdate /force`.
+- Confirmed the GPO was applied with `gpresult /r /scope computer`.
 
 ### Screenshots
 
-- [Password Policy](../screenshot/14-password-policy.png)
-- [Account Lockout Policy](../screenshot/15-account-lockout-policy.png)
+- [Password Policy](../screenshot/14-password-policy.png) – The configured password settings.
+- [Account Lockout Policy](../screenshot/15-account-lockout-policy.png) – The configured lockout settings.
 
 ---
 
@@ -60,7 +62,7 @@ Establish domain-wide password requirements and account lockout settings to impr
 
 ### Objective
 
-Apply security settings to domain-joined Windows workstations to improve endpoint protection and restrict unauthorized activity.
+Apply security settings to domain-joined workstations to improve endpoint protection and limit unauthorized activity.
 
 ### Configured Settings
 
@@ -77,33 +79,33 @@ Apply security settings to domain-joined Windows workstations to improve endpoin
 ### Implementation
 
 - Linked the GPO to the Workstations OU.
-- Moved the domain-joined computer account `COMPUTER1` into the Workstations OU.
-- Configured workstation security settings through Computer Configuration.
+- Moved the domain-joined computer account `COMPUTER1` into the Workstations OU, since the policy only applies to computers in that OU.
+- Configured the settings under Computer Configuration.
 
 ### Verification
 
 - Ran `gpupdate /force` on COMPUTER1.
-- Used `gpresult /r /scope computer` to confirm the GPO was applied.
-- Verified firewall profiles using PowerShell:
+- Used `gpresult /r /scope computer` to confirm the GPO applied.
+- Checked the firewall profiles:
 
 ```powershell
 Get-NetFirewallProfile | Select-Object Name, Enabled
 ```
 
-- Verified Microsoft Defender status:
+- Checked Microsoft Defender status:
 
 ```powershell
 Get-MpComputerStatus | Select-Object AMServiceEnabled, AntivirusEnabled, RealTimeProtectionEnabled
 ```
 
-All three firewall profiles were enabled, and Microsoft Defender and real-time protection were enabled.
+All three firewall profiles were enabled, and Microsoft Defender and real-time protection were running.
 
-**Note:** Removable storage write restrictions and the inactivity lock setting were configured but not independently functionally tested.
+**Not tested:** The removable storage write restriction and the inactivity lock were configured but not independently tested.
 
 ### Screenshots
 
-- [Workstation Security Baseline](../screenshot/16-workstation-security-baseline.png)
-- [Workstation GPO Verification](../screenshot/17-workstation-gpresult.png)
+- [Workstation Security Baseline](../screenshot/16-workstation-security-baseline.png) – The configured baseline settings.
+- [Workstation GPO Verification](../screenshot/17-workstation-gpresult.png) – `gpresult` output confirming the policy applied to the workstation.
 
 ---
 
@@ -114,7 +116,7 @@ All three firewall profiles were enabled, and Microsoft Defender and real-time p
 
 ### Objective
 
-Automatically map department-specific network shares to users based on their Active Directory security group membership.
+Automatically map each department's network share to its users based on Active Directory security group membership.
 
 ### Configured Drive Mappings
 
@@ -128,47 +130,46 @@ Automatically map department-specific network shares to users based on their Act
 ### Implementation
 
 - Created the GPO and linked it to the Departments OU.
-- Configured drive mappings under User Configuration > Preferences > Windows Settings > Drive Maps.
-- Used the Update action for the mapped drives.
-- Enabled Reconnect for each mapping.
-- Configured Item-Level Targeting using the User in Group security group condition.
-- Assigned each mapping to its corresponding department security group.
-- Configured the preference to run in the logged-on user's security context.
+- Configured the mappings under User Configuration > Preferences > Windows Settings > Drive Maps.
+- Used the Update action and enabled Reconnect for each mapping.
+- Used Item-Level Targeting with the User in Group condition so each mapping only applies to the matching department group.
+- Ran the preference in the logged-on user's security context.
 
 ### Troubleshooting and Resolution
 
-**Issue:** Department network drives were not automatically appearing in File Explorer, even though the Department Drive Mapping GPO was applied successfully.
+**Issue:** The department drives were not appearing in File Explorer even though the GPO showed as applied.
 
-**Troubleshooting:**
-- Verified the GPO was linked to the Departments OU and appeared in the user's applied Group Policy Objects.
-- Confirmed users were members of their appropriate department security groups.
-- Verified network shares were accessible and permissions were functioning.
-- Tested manual drive mapping to confirm network connectivity and share accessibility.
+**What I checked:**
+- The GPO was linked to the Departments OU and listed in the user's applied GPOs.
+- The users were members of the correct department groups.
+- The shares were accessible and their permissions worked.
+- A manual drive mapping worked, which ruled out connectivity and share problems.
 
-**Root Cause:** The security group was not properly selected in the Item-Level Targeting configuration. The group selection needed to be resolved using the Find Name option.
+**Root cause:** The security group in the Item-Level Targeting condition had not been properly selected. It needed to be resolved with **Find Names**.
 
 **Resolution:**
-- Corrected the Item-Level Targeting security group selection for the IT mapping.
-- Applied the corrected configuration and verified the drive appeared automatically.
-- Configured and tested the remaining HR, Finance, and Sales mappings.
+- Corrected the group selection for the IT mapping, applied the change, and confirmed the drive appeared automatically.
+- Configured and tested the HR, Finance, and Sales mappings.
+
+See [doc 08](8-troubleshooting.md) for the full write-up.
 
 ### Verification
 
-- Confirmed all four department mappings appeared for their intended users.
-- Tested creating and editing a text file through a mapped department drive.
-- Signed in as another user in the same department and confirmed the file and its changes were accessible.
+- Confirmed all four mappings appeared for their intended users.
+- Created and edited a text file through a mapped department drive.
+- Signed in as another user in the same department and confirmed the file and its changes were visible.
 
-**Result:** Successfully implemented and verified automated department-specific network drive mapping using Group Policy Preferences and Active Directory security group targeting.
+**Result:** Department drives now map automatically based on security group membership.
 
 ### Screenshots
 
-- [Department Drive Mapping Overview](../screenshot/18-department-drive-mapping.png)
-- [Drive Mapping Settings](../screenshot/19-drive-mapping-settings.png)
-- [Drive Mapping Item-Level Targeting](../screenshot/20-drive-mapping-targeting.png)
-- [Finance Drive Mapping](../screenshot/21-drive-mapping-finance.png)
-- [IT Drive Mapping](../screenshot/22-drive-mapping-IT.png)
-- [HR Drive Mapping](../screenshot/23-drive-mapping-HR.png)
-- [Sales Drive Mapping](../screenshot/24-drive-mapping-sales.png)
+- [Department Drive Mapping Overview](../screenshot/18-department-drive-mapping.png) – The four mappings in the GPO.
+- [Drive Mapping Settings](../screenshot/19-drive-mapping-settings.png) – The settings for a drive mapping.
+- [Drive Mapping Item-Level Targeting](../screenshot/20-drive-mapping-targeting.png) – The security group targeting condition.
+- [Finance Drive Mapping](../screenshot/21-drive-mapping-finance.png) – Finance mapping.
+- [IT Drive Mapping](../screenshot/22-drive-mapping-IT.png) – IT mapping.
+- [HR Drive Mapping](../screenshot/23-drive-mapping-HR.png) – HR mapping.
+- [Sales Drive Mapping](../screenshot/24-drive-mapping-sales.png) – Sales mapping.
 
 ---
 
@@ -179,7 +180,7 @@ Automatically map department-specific network shares to users based on their Act
 
 ### Objective
 
-Centralize user Documents folders on the domain controller using Group Policy Folder Redirection, allowing users to access their documents through a network location instead of relying exclusively on local workstation storage.
+Redirect users' Documents folders to a network location on the domain controller, so their files are stored centrally instead of only on the workstation.
 
 ### Centralized Storage Configuration
 
@@ -187,11 +188,11 @@ Centralize user Documents folders on the domain controller using Group Policy Fo
 **Physical Folder:** `C:\Shares\UserFolders`  
 **Network Share:** `\\DC01\UserFolders$`
 
-The `$` suffix makes the network share hidden from casual network browsing.
+The `$` suffix hides the share from casual network browsing.
 
 ### Folder Permissions
 
-Configured NTFS permissions on the `UserFolders` root directory:
+NTFS permissions on the `UserFolders` root directory:
 
 | Account | Permission | Applies To |
 |---|---|---|
@@ -200,9 +201,7 @@ Configured NTFS permissions on the `UserFolders` root directory:
 | CREATOR OWNER | Full Control | Subfolders and files only |
 | Authenticated Users | Special permissions | This folder only |
 
-Authenticated Users were granted permissions to traverse the folder, list/read the root directory, and create folders without receiving general access to other users' folder contents.
-
-The share permissions were configured with Everyone granted Full Control, while NTFS permissions provide the more restrictive access controls.
+Authenticated Users can traverse the folder, list the root directory, and create folders, but cannot see inside other users' folders. CREATOR OWNER gives each user control of the folder they create. Share permissions are Everyone with Full Control, and the NTFS permissions provide the restriction.
 
 ### Folder Redirection Settings
 
@@ -218,52 +217,38 @@ The share permissions were configured with Everyone granted Full Control, while 
 
 ### Implementation
 
-- Created the `C:\Shares\UserFolders` directory on DC01.
-- Shared the directory as `UserFolders$`.
-- Configured NTFS permissions to support individual user folders.
-- Created and linked the Folder Redirection GPO to the Departments OU.
-- Configured Documents Folder Redirection under User Configuration > Policies > Windows Settings > Folder Redirection.
-- Set the network root path to `\\DC01\UserFolders$`.
-- Enabled moving existing Documents contents to the redirected location.
+- Created `C:\Shares\UserFolders` on DC01 and shared it as `UserFolders$`.
+- Set NTFS permissions so each user can get a personal folder.
+- Created the Folder Redirection GPO and linked it to the Departments OU.
+- Configured Documents redirection under User Configuration > Policies > Windows Settings > Folder Redirection, with the root path `\\DC01\UserFolders$`.
+- Enabled moving existing Documents contents to the new location.
 
 ### Verification
 
-**IT User:**
-- Signed in as the IT user `clevett` on COMPUTER1.
-- Applied Group Policy using `gpupdate /force`.
-- Verified the Documents Location tab pointed to the redirected network path.
-- Created a test file in Documents.
-- Confirmed the test file appeared in the corresponding folder on DC01.
+**IT user:**
+- Signed in as the IT user `clevett` on COMPUTER1 and ran `gpupdate /force`.
+- Confirmed the Documents Location tab pointed to the network path.
+- Created a test file in Documents and confirmed it appeared in the user's folder on DC01.
 
-**HR User:**
-- Signed in using an HR department account.
-- Verified the Documents folder redirected to a separate user-specific network folder.
-- Confirmed the redirected folder was created on DC01.
+**HR user:**
+- Signed in with an HR account and confirmed Documents redirected to a separate, user-specific network folder.
+- Confirmed that folder was created on DC01.
 
-**Additional Department Testing:** Finance and Sales were configured under the same GPO but were not independently tested.
+**Not tested:** Finance and Sales use the same GPO but were not independently tested.
 
 ### Result
 
-Successfully configured centralized Documents Folder Redirection using Group Policy, with separate user-specific folders stored on the domain controller.
+Documents are redirected to per-user folders on DC01.
 
 ### Screenshots
 
-- [Folder Redirection Settings](../screenshot/25-folder-redirection-settings.png)
-- [Folder Redirection Share](../screenshot/26-folder-redirection-shares.png)
-- [Client-Side Folder Redirection Test](../screenshot/27-folder-redirection-test.png)
-- [Redirected Files on DC01](../screenshot/28-folder-redirection-files.png)
+- [Folder Redirection Settings](../screenshot/25-folder-redirection-settings.png) – The GPO's redirection settings.
+- [Folder Redirection Share](../screenshot/26-folder-redirection-shares.png) – The `UserFolders$` share configuration.
+- [Client-Side Folder Redirection Test](../screenshot/27-folder-redirection-test.png) – Documents pointing to the network path on the client.
+- [Redirected Files on DC01](../screenshot/28-folder-redirection-files.png) – The user's files stored on DC01.
 
 ---
 
 ## GPO Summary
 
-Implemented four Group Policy Objects in a Windows Server 2022 Active Directory domain.
-
-The project demonstrates:
-
-- Domain password and account lockout policy management.
-- Workstation security configuration through Computer Configuration.
-- Department-specific network drive mapping through Group Policy Preferences and security group targeting.
-- Centralized user Documents storage through Folder Redirection.
-- Policy application and verification using `gpupdate`, `gpresult`, PowerShell, and functional file access testing.
-- Troubleshooting Group Policy configuration issues.
+Together these four GPOs cover password and lockout policy, workstation hardening, group-based drive mapping, and centralized document storage. I verified them with `gpupdate`, `gpresult`, PowerShell checks, and hands-on file access tests, and I fixed one real configuration problem along the way (the drive mappings).
