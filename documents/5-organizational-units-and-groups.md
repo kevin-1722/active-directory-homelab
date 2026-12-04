@@ -1,16 +1,14 @@
-# 5. Organizational Units & Security Groups
+# 05 - Organizational Units and Security Groups
 
 ## Overview
 
-In this phase of my Active Directory homelab, I organized domain users and computers using Organizational Units (OUs) and created department-specific security groups to simplify account management and access control.
+In this phase I organized domain users and computers into Organizational Units (OUs) and created department-specific security groups. The goal was a structured environment where employees are separated by department and permissions are managed through group membership instead of being assigned to individual users.
 
-The goal was to build a structured Active Directory environment that separates employees by department and allows permissions to be managed through security group membership rather than assigning access to individual users.
-
-All configuration was performed using the Active Directory Users and Computers (ADUC) management console on DC01.
+All of this was done in Active Directory Users and Computers (ADUC) on DC01.
 
 ## 1. Created Organizational Units
 
-Created the following Organizational Units within the `mydomain.local` domain:
+I created the following OUs in the `mydomain.local` domain:
 
 ```text
 mydomain.local
@@ -35,24 +33,18 @@ mydomain.local
 | HR | Stores Human Resources user accounts |
 | Finance | Stores Finance department user accounts |
 | Sales | Stores Sales department user accounts |
-| Workstations | Intended location for domain-joined computer accounts |
+| Workstations | Location for domain-joined computer accounts |
 | Security Groups | Stores department-specific security groups |
 
-The departmental OUs provide a structured way to organize user accounts and make it easier to manage users by department.
-
-The Workstations OU provides a dedicated location for computer accounts, while the Security Groups OU keeps group objects organized separately from user accounts.
+Keeping users, computers, and groups in separate OUs makes each easy to find and, importantly, lets me link Group Policy to exactly the objects I want. Later phases rely on this: the Workstations OU receives the workstation security GPO, and the Departments OU receives the drive mapping and folder redirection GPOs.
 
 ## 2. Organized Domain User Accounts
 
-Used Active Directory Users and Computers to move existing domain user accounts into their corresponding departmental OUs.
-
-Moved selected users into the IT, HR, Finance, and Sales OUs.
-
-This allowed me to organize employees according to their department instead of keeping all user accounts in the default Users container.
+The provisioning script from [doc 04](4-user-creation-domain-join.md) placed every account in the `_USERS` OU. I used ADUC to move selected users from there into the IT, HR, Finance, and Sales OUs, so employees are grouped by department.
 
 ## 3. Created Global Security Groups
 
-Created four Global Security Groups inside the Security Groups OU:
+I created four Global Security Groups in the Security Groups OU:
 
 | Security Group | Department |
 |---|---|
@@ -61,27 +53,18 @@ Created four Global Security Groups inside the Security Groups OU:
 | GG_Finance | Finance |
 | GG_Sales | Sales |
 
-These groups were created with the following settings:
+Settings used:
 
 - Group type: Security
 - Group scope: Global
 
-Global Security Groups allow users from the domain to be organized into groups that can receive permissions to resources.
+Global Security Groups collect users from the domain so the group can be given permissions to resources. Granting access to `GG_HR` once is simpler and less error-prone than granting it to every HR user separately, and when someone changes departments I only change their group membership.
 
 ## 4. Assigned Users to Security Groups
 
-Added three departmental users to each corresponding Global Security Group.
+I added three users from each department to the matching group: IT users to `GG_IT`, HR users to `GG_HR`, Finance users to `GG_Finance`, and Sales users to `GG_Sales`.
 
-For example:
-
-- IT employees were added to `GG_IT`.
-- HR employees were added to `GG_HR`.
-- Finance employees were added to `GG_Finance`.
-- Sales employees were added to `GG_Sales`.
-
-Verified group membership using the Members tab in each group's Properties window.
-
-Also used PowerShell to verify membership:
+I verified membership in the Members tab of each group's Properties window and with PowerShell:
 
 ```powershell
 Get-ADGroupMember -Identity "GG_IT"
@@ -90,30 +73,20 @@ Get-ADGroupMember -Identity "GG_Finance"
 Get-ADGroupMember -Identity "GG_Sales"
 ```
 
-This confirmed that the correct users were assigned to their respective departmental groups.
+## 5. What I Took Away
 
-## 5. Concepts & Skills Learned
-
-Through this phase, I gained practical experience with:
-
-- **Organizational Units (OUs):** Creating a logical structure for organizing domain users, groups, and computers.
-- **Active Directory Users and Computers (ADUC):** Managing domain objects through Microsoft's graphical management console.
-- **Global Security Groups:** Grouping users together to simplify permission management.
-- **Group Membership:** Adding and removing users from security groups to control resource access.
-- **Group Scope:** Understanding how Global groups can organize users from the same domain for assigning permissions.
-- **Centralized Administration:** Managing users and groups from the domain controller rather than configuring permissions individually on each workstation.
-- **Active Directory Structure:** Understanding how OUs can help organize objects and provide a structure for applying Group Policy.
+- **OUs:** A logical structure for users, groups, and computers, and the targets that Group Policy links to.
+- **ADUC:** Microsoft's graphical console for managing domain objects.
+- **Global Security Groups:** Group users once, then assign permissions to the group.
+- **Group membership:** Adding and removing users from groups is how access is granted and revoked.
+- **Centralized administration:** Permissions are managed on the domain controller, not workstation by workstation.
 
 ## Result
 
-Successfully created a departmental OU structure and four Global Security Groups for IT, HR, Finance, and Sales.
-
-Organized selected domain user accounts into their respective departmental OUs and assigned users to the matching security groups.
-
-This structure provided the foundation for the next phase of the project, where these security groups were used to configure departmental file-sharing permissions and restrict access to shared resources.
+I built a departmental OU structure and four Global Security Groups, moved selected users into their OUs, and assigned them to the matching groups. This became the foundation for the next phases, where the groups control file share access and Group Policy targeting.
 
 ## Screenshots
 
-- [Active Directory Organizational Unit Structure](../screenshot/07-ou-structure.png)
-- [Departmental Security Groups](../screenshot/08-security-groups.png)
-- [IT Security Group Membership](../screenshot/09-gg-it-membership.png)
+- [Active Directory Organizational Unit Structure](../screenshot/07-ou-structure.png) – The OU tree in ADUC.
+- [Departmental Security Groups](../screenshot/08-security-groups.png) – The four GG_ groups in the Security Groups OU.
+- [IT Security Group Membership](../screenshot/09-gg-it-membership.png) – Members of `GG_IT`.
