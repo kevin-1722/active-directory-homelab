@@ -48,8 +48,8 @@ Establish domain-wide password requirements and account lockout settings to impr
 
 ### Screenshots
 
-- `screenshots/gpo-password-policy.png`
-- `screenshots/gpo-account-lockout.png`
+- [Password Policy](../screenshot/14-password-policy.png)
+- [Account Lockout Policy](../screenshot/15-account-lockout-policy.png)
 
 ---
 
@@ -102,8 +102,8 @@ All three firewall profiles were enabled, and Microsoft Defender and real-time p
 
 ### Screenshots
 
-- `screenshots/gpo-workstation-security-baseline.png`
-- `screenshots/gpo-workstation-verification.png`
+- [Workstation Security Baseline](../screenshot/16-workstation-security-baseline.png)
+- [Workstation GPO Verification](../screenshot/17-workstation-gpresult.png)
 
 ---
 
@@ -162,12 +162,13 @@ Automatically map department-specific network shares to users based on their Act
 
 ### Screenshots
 
-- `screenshots/gpo-drive-mapping-settings.png`
-- `screenshots/gpo-drive-mapping-targeting.png`
-- `screenshots/gpo-drive-mapping-IT.png`
-- `screenshots/gpo-drive-mapping-HR.png`
-- `screenshots/gpo-drive-mapping-Finance.png`
-- `screenshots/gpo-drive-mapping-Sales.png`
+- [Department Drive Mapping Overview](../screenshot/18-department-drive-mapping.png)
+- [Drive Mapping Settings](../screenshot/19-drive-mapping-settings.png)
+- [Drive Mapping Item-Level Targeting](../screenshot/20-drive-mapping-targeting.png)
+- [Finance Drive Mapping](../screenshot/21-drive-mapping-finance.png)
+- [IT Drive Mapping](../screenshot/22-drive-mapping-IT.png)
+- [HR Drive Mapping](../screenshot/23-drive-mapping-HR.png)
+- [Sales Drive Mapping](../screenshot/24-drive-mapping-sales.png)
 
 ---
 
@@ -247,10 +248,10 @@ Successfully configured centralized Documents Folder Redirection using Group Pol
 
 ### Screenshots
 
-- `screenshots/gpo-folder-redirection-settings.png`
-- `screenshots/gpo-folder-redirection-shares.png`
-- `screenshots/gpo-folder-redirection-test.png`
-- `screenshots/gpo-folder-redirection-files.png`
+- [Folder Redirection Settings](../screenshot/25-folder-redirection-settings.png)
+- [Folder Redirection Share](../screenshot/26-folder-redirection-shares.png)
+- [Client-Side Folder Redirection Test](../screenshot/27-folder-redirection-test.png)
+- [Redirected Files on DC01](../screenshot/28-folder-redirection-files.png)
 
 ---
 
