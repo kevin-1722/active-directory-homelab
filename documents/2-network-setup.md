@@ -22,7 +22,11 @@ I configured two virtual network adapters on DC01:
 
 I used an internal network for domain traffic so the lab stays isolated from my physical home network. The NAT adapter is there only so the server can reach the internet.
 
-[ADD: DC01 shows "IP Routing Enabled: Yes" in the ipconfig screenshot. If you set up RRAS/NAT and/or DHCP on DC01 (as in the tutorial), describe it here in 2-3 sentences: what you installed, and what it does for COMPUTER1. If you didn't, delete this line.]
+## DHCP
+
+I also installed the DHCP Server role on DC01 and created a scope for the internal lab network (`192.168.10.0`) that hands out addresses from `192.168.10.100` to `192.168.10.200`. COMPUTER1 receives its address automatically from this server instead of having one typed in by hand, and it received `192.168.10.100`, the first address in the pool. DC01's own static address (`192.168.10.10`) sits outside that range, so the two can't collide.
+
+DC01 itself stays on a static address, so the server that hands out addresses never changes address. Clients get dynamic addresses and servers get static ones.
 
 ## Domain Controller Network Settings
 
@@ -39,7 +43,7 @@ DC01 is its own DNS server because Active Directory depends on DNS to locate dom
 
 ## Client Network Configuration
 
-COMPUTER1 connects to DC01 over the internal virtual network. It has to use DC01 (`192.168.10.10`) as its DNS server, because that is where the domain's DNS records live. If the client used a different DNS server, it could not find the domain controller to join the domain.
+COMPUTER1 connects to DC01 over the internal virtual network and gets its IP address from DC01's DHCP server. It has to use DC01 (`192.168.10.10`) as its DNS server, because that is where the domain's DNS records live. If the client used a different DNS server, it could not find the domain controller to join the domain.
 
 ## Key Concepts
 
@@ -67,6 +71,8 @@ The `ipconfig /all` output on DC01 (screenshot below) confirms:
 - `LabNet-Internal`: static address `192.168.10.10`, mask `255.255.255.0`, DHCP disabled
 - `NAT-Internet`: DHCP-assigned `10.0.2.15` with gateway `10.0.2.2`
 
+The DHCP console on DC01 (last screenshot below) shows the lab scope and its address pool, and COMPUTER1 holds the first address from that pool.
+
 Commands used to inspect and test the setup:
 
 ```powershell
@@ -77,9 +83,34 @@ nslookup mydomain.local
 
 `ipconfig /all` shows the IP and DNS settings, `ping` tests connectivity to the domain controller, and `nslookup` confirms the domain name resolves.
 
-[ADD: paste the output (or a screenshot) of `ping 192.168.10.10` and `nslookup mydomain.local` run from COMPUTER1, or delete this line.]
+Output from COMPUTER1:
+
+```text
+PS> ping 192.168.10.10
+
+Pinging 192.168.10.10 with 32 bytes of data:
+Reply from 192.168.10.10: bytes=32 time<1ms TTL=128
+Reply from 192.168.10.10: bytes=32 time<1ms TTL=128
+Reply from 192.168.10.10: bytes=32 time<1ms TTL=128
+Reply from 192.168.10.10: bytes=32 time<1ms TTL=128
+
+Ping statistics for 192.168.10.10:
+    Packets: Sent = 4, Received = 4, Lost = 0 (0% loss),
+Approximate round trip times in milli-seconds:
+    Minimum = 0ms, Maximum = 0ms, Average = 0ms
+
+PS> nslookup mydomain.local
+Server:  UnKnown
+Address:  192.168.10.10
+
+Name:    mydomain.local
+Address:  192.168.10.10
+```
+
+All four pings succeeded with no packet loss, so COMPUTER1 can reach DC01 over the internal network. `nslookup` resolved `mydomain.local` to `192.168.10.10` using DC01 as the DNS server. The server name shows as `UnKnown` only because nslookup could not map the DNS server's IP address back to a name (a reverse lookup); the forward lookup of the domain worked correctly.
 
 ## Screenshots
 
 - [Virtual Machine and Network Configuration](../screenshot/01-virtualbox-lab.png) – The VMs in VirtualBox.
 - [DC01 Network Configuration](../screenshot/02-dc01-network-config.png) – `ipconfig /all` on DC01 showing both adapters and the static internal address.
+- [DHCP Scope and Address Pool](../screenshot/29-dhcp-address-leases.png) – The DHCP console on DC01 showing the lab scope and its address pool (`192.168.10.100` to `192.168.10.200`).
