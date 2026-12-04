@@ -78,4 +78,7 @@ These commands help inspect IP configuration, test connectivity, and verify DNS 
 
 ## Screenshots
 
-See the `screenshots/` directory for virtual machine and network configuration evidence.
+- [Virtual Machine and Network Configuration](../screenshot/01-virtualbox-lab.png)
+- [DC01 Network Configuration](../screenshot/02-dc01-network-config.png)
+
+
