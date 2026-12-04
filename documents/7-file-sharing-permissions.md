@@ -115,3 +115,10 @@ Through this phase, I gained practical experience with:
 Successfully implemented four departmental network shares with group-based access control. Verified that authorized department users could access their own shares while users from other departments were denied access.
 
 This phase demonstrated practical experience with Windows Server file sharing, Active Directory security groups, NTFS permissions, network access control, and basic Windows security troubleshooting.
+
+## Screenshots
+
+- [Departmental Shared Folders on DC01](../screenshot/10-shares-folders.png)
+- [IT Department NTFS Permissions](../screenshot/11-it-ntfs-permissions.png)
+- [Authorized Network Share Access](../screenshot/12-access-testing-allowed.png)
+- [Unauthorized Network Share Access](../screenshot/13-access-testing-denied.png)
