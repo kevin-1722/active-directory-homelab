@@ -66,3 +66,99 @@ Created and linked a domain-level Group Policy Object to centrally enforce passw
 
 ![Account Lockout Policy](screenshot/gpo-account-lockout.png)
 
+GPO 2 – Workstation Security Baseline
+
+Objective
+
+Created a workstation security baseline to centrally manage security configurations on domain-joined Windows workstations.
+
+The policy establishes workstation inactivity protection, Windows Defender Firewall settings, Microsoft Defender Antivirus protection, and removable storage restrictions.
+
+Configuration
+
+Security Setting
+
+Configured Value
+
+Machine inactivity limit
+
+900 seconds (15 minutes)
+
+Domain Firewall
+
+Enabled
+
+Private Firewall
+
+Enabled
+
+Public Firewall
+
+Enabled
+
+Turn off Microsoft Defender Antivirus
+
+Disabled
+
+Turn off real-time protection
+
+Disabled
+
+Removable Disks: Deny write access
+
+Enabled
+
+Implementation
+
+Created a new GPO named GPO - Workstation Security Baseline.
+
+Linked the GPO to the Workstations OU.
+
+Moved the domain-joined computer account COMPUTER1 into the Workstations OU.
+
+Configured workstation inactivity protection through Security Options.
+
+Enabled Windows Defender Firewall across Domain, Private, and Public network profiles.
+
+Configured Microsoft Defender Antivirus and real-time protection policies.
+
+Enabled removable disk write restrictions to prevent users from writing data to USB storage devices.
+
+Verification
+
+Executed gpupdate /force on COMPUTER1.
+
+Used gpresult /r /scope computer to confirm that GPO - Workstation Security Baseline appeared under Applied Group Policy Objects.
+
+Verified Windows Defender Firewall was enabled across all three network profiles using PowerShell.
+
+Verified Microsoft Defender Antivirus and real-time protection status using PowerShell.
+
+PowerShell verification commands:
+
+Get-NetFirewallProfile | Select-Object Name, Enabled
+
+Get-MpComputerStatus | Select-Object AMServiceEnabled, AntivirusEnabled, RealTimeProtectionEnabled
+
+Verification results:
+
+All three firewall profiles returned True.
+
+Microsoft Defender Antivirus service returned True.
+
+Antivirus protection returned True.
+
+Real-time protection returned True.
+
+The USB write restriction and inactivity lock were configured but have not yet been independently functionally tested.
+
+Screenshots
+
+Workstation Security Baseline Configuration
+
+
+
+GPO Application Verification on COMPUTER1
+
+
+
