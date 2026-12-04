@@ -153,14 +153,6 @@ These commands help verify account creation, computer objects, domain authentica
 - Domain joining establishes centralized authentication and management.
 - Administrative security groups control privileged access to domain resources.
 
-## 7. Future Improvements
-
-- Add error handling for duplicate usernames and failed account creation.
-- Avoid hardcoded passwords.
-- Implement secure initial password assignment.
-- Generate account creation reports.
-- Automate additional user administration tasks.
-
 ## Screenshots
 
 - [Active Directory User Accounts](../screenshot/04-ad-users.png)
