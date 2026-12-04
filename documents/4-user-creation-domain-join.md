@@ -163,12 +163,6 @@ These commands help verify account creation, computer objects, domain authentica
 
 ## Screenshots
 
-Supporting evidence is maintained in the `screenshots/` directory.
+- [Active Directory User Accounts](../screenshot/04-ad-users.png)
+- [Windows Client Domain Join](../screenshot/06-client-domain-join.png)
 
-Recommended evidence:
-- Active Directory `_USERS` Organizational Unit.
-- List of created domain accounts.
-- PowerShell account creation process.
-- Account count verification.
-- Windows client domain membership.
-- Successful domain authentication.
