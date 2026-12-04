@@ -2,71 +2,72 @@
 
 ## Objective
 
-Build a virtualized network environment capable of supporting a Windows Server domain controller and a Windows client.
+Build a virtualized network that can support a Windows Server domain controller and a Windows client.
 
 ## Virtualization Environment
 
-Oracle VirtualBox was used to create and manage the virtual machines.
+I used Oracle VirtualBox to create and manage the virtual machines:
 
-The lab includes:
-
-- DC01: Windows Server 2022.
-- CLIENT1: Windows client operating system.
+- **DC01:** Windows Server 2022.
+- **COMPUTER1:** Windows 11 client.
 
 ## Network Configuration
 
-Two virtual network connections were configured:
+I configured two virtual network adapters on DC01:
 
 | Adapter | Purpose |
 |---|---|
 | NAT-Internet | Provides internet connectivity through VirtualBox NAT. |
-| LabNet-Internal | Provides communication between virtual machines within the lab. |
+| LabNet-Internal | Provides communication between the virtual machines within the lab. |
 
-The internal network isolates the lab's domain communication from the physical home network.
+I used an internal network for domain traffic so the lab stays isolated from my physical home network. The NAT adapter is there only so the server can reach the internet.
+
+[ADD: DC01 shows "IP Routing Enabled: Yes" in the ipconfig screenshot. If you set up RRAS/NAT and/or DHCP on DC01 (as in the tutorial), describe it here in 2-3 sentences: what you installed, and what it does for COMPUTER1. If you didn't, delete this line.]
 
 ## Domain Controller Network Settings
 
-The domain controller uses a static IP address so that its network identity remains consistent.
+DC01 uses a static IP address so its network identity never changes.
 
 | Setting | Value |
 |---|---|
 | IPv4 Address | 192.168.10.10 |
-| DNS Server | 192.168.10.10 |
+| Subnet Mask | 255.255.255.0 |
+| Preferred DNS Server | 192.168.10.10 (shown as the loopback address `127.0.0.1` in `ipconfig /all`, since DC01 is its own DNS server) |
 | Network | LabNet-Internal |
 
-The server's internal IP address is also used as the DNS server because Active Directory relies on DNS to locate domain controllers and other domain services.
+DC01 is its own DNS server because Active Directory depends on DNS to locate domain controllers and other domain services.
 
 ## Client Network Configuration
 
-The Windows client is configured to communicate with the domain controller through the internal virtual network.
+COMPUTER1 connects to DC01 over the internal virtual network. It has to use DC01 (`192.168.10.10`) as its DNS server, because that is where the domain's DNS records live. If the client used a different DNS server, it could not find the domain controller to join the domain.
 
-The client must use the domain controller's DNS server to locate and communicate with Active Directory.
-
-## Key Concepts Learned
+## Key Concepts
 
 ### Static vs. Dynamic IP Addressing
 
-A static IP address is manually assigned and remains consistent. Servers such as domain controllers generally benefit from static addressing because other systems need to reliably locate them.
-
-Dynamic IP addressing uses DHCP to automatically assign network configuration to devices.
+A static IP address is assigned manually and stays the same. Servers such as domain controllers benefit from this because every other machine needs to find them reliably. Dynamic addressing uses DHCP to hand out settings automatically, which suits client devices.
 
 ### NAT Networking
 
-Network Address Translation (NAT) allows a virtual machine to access external networks through the host's network connection.
+Network Address Translation (NAT) lets a virtual machine reach external networks through the host's connection.
 
 ### Internal Networking
 
-An internal virtual network allows virtual machines to communicate with one another without directly exposing that network to the physical home network.
+An internal virtual network lets VMs talk to each other without exposing that traffic to the physical network.
 
 ### DNS Dependency
 
-Active Directory uses DNS to locate domain controllers and services. Incorrect DNS configuration can prevent domain joining, authentication, and other domain operations.
+Active Directory uses DNS to find domain controllers and services. Wrong DNS settings can break domain joining, authentication, and other domain operations, so DNS is the first thing I check when something domain-related fails.
 
 ## Verification
 
-Network connectivity was established as part of the lab setup.
+The `ipconfig /all` output on DC01 (screenshot below) confirms:
 
-Additional verification commands:
+- Primary DNS suffix: `mydomain.local`
+- `LabNet-Internal`: static address `192.168.10.10`, mask `255.255.255.0`, DHCP disabled
+- `NAT-Internet`: DHCP-assigned `10.0.2.15` with gateway `10.0.2.2`
+
+Commands used to inspect and test the setup:
 
 ```powershell
 ipconfig /all
@@ -74,11 +75,11 @@ ping 192.168.10.10
 nslookup mydomain.local
 ```
 
-These commands help inspect IP configuration, test connectivity, and verify DNS resolution.
+`ipconfig /all` shows the IP and DNS settings, `ping` tests connectivity to the domain controller, and `nslookup` confirms the domain name resolves.
+
+[ADD: paste the output (or a screenshot) of `ping 192.168.10.10` and `nslookup mydomain.local` run from COMPUTER1, or delete this line.]
 
 ## Screenshots
 
-- [Virtual Machine and Network Configuration](../screenshot/01-virtualbox-lab.png)
-- [DC01 Network Configuration](../screenshot/02-dc01-network-config.png)
-
-
+- [Virtual Machine and Network Configuration](../screenshot/01-virtualbox-lab.png) – The VMs in VirtualBox.
+- [DC01 Network Configuration](../screenshot/02-dc01-network-config.png) – `ipconfig /all` on DC01 showing both adapters and the static internal address.
