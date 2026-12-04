@@ -72,4 +72,6 @@ The LDAP SRV lookup should be tested and its result documented as part of the va
 
 ## Screenshots
 
-See the `screenshots/` directory for evidence of AD DS installation, domain configuration, administrative accounts, and DNS zones.
+- [Active Directory Domain Services and Domain Controller](../screenshot/03-adds-dc.png)
+- [DNS Configuration and Zones](../screenshot/05-dns-configuration.png)
+
