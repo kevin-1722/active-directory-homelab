@@ -54,6 +54,8 @@ The initial lab setup was based on Josh Madakor's YouTube tutorial:
 
 Additional configurations, testing, and documentation are being completed independently as part of this project.
 
-## Future Development
+## Screenshots
 
-The lab will be expanded to include Organizational Units, security groups, Group Policy, shared folders, NTFS permissions, PowerShell administration, and troubleshooting exercises.
+- [VirtualBox Lab Environment](../screenshot/01-virtualbox-lab.png)
+
+
