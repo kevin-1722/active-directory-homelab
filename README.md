@@ -1,133 +1,111 @@
-# Active Directory Homelab
+# Active Directory & Windows Server Homelab
 
-## Overview
+A virtualized Windows Server 2022 Active Directory environment built with Oracle VirtualBox to practice enterprise IT administration, centralized user management, Group Policy, network security, and file-sharing permissions.
 
-A hands-on Windows Server and Active Directory homelab built using Oracle VirtualBox. This project simulates a small business IT environment and demonstrates practical experience with Windows Server administration, identity management, networking, DNS, PowerShell, file sharing, and Windows client management.
+## Project Overview
 
-The environment consists of a Windows Server domain controller and a separate Windows client connected through a virtual network.
+This project simulates a small business IT environment with a Windows Server domain controller and a domain-joined Windows 11 client. It demonstrates how IT administrators can centrally manage users, computers, security policies, and shared network resources through Active Directory.
 
-## Objectives
+The lab includes approximately 1,000 automatically provisioned domain user accounts and four department-based environments: IT, HR, Finance, and Sales.
 
-- Deploy and administer a Windows Server domain controller.
-- Configure Active Directory Domain Services (AD DS).
-- Create and manage domain users, organizational units, and security groups.
-- Configure DNS and DHCP services.
-- Join Windows client machines to an Active Directory domain.
-- Implement Group Policy Objects (GPOs).
-- Configure shared folders and access permissions.
-- Use PowerShell to automate administrative tasks.
-- Test configurations and troubleshoot common IT infrastructure issues.
+## Technologies Used
 
-## Lab Environment
+- **Virtualization:** Oracle VirtualBox
+- **Server OS:** Windows Server 2022
+- **Client OS:** Windows 11
+- **Directory Services:** Active Directory Domain Services (AD DS)
+- **Networking:** TCP/IP, DNS, NAT, Internal Networking
+- **Administration:** PowerShell, Active Directory Users and Computers
+- **Management:** Group Policy Management, SMB File Sharing, NTFS Permissions
+
+## Lab Architecture
 
 | Component | Configuration |
 |---|---|
-| Virtualization | Oracle VirtualBox |
-| Domain Controller | DC01 |
-| Client Machine | CLIENT1 |
-| Server Operating System | Windows Server 2022 |
-| Domain | mydomain.local |
-| NetBIOS Name | MYDOMAIN |
-| Domain Controller IP | 192.168.10.10 |
-| DNS Server | 192.168.10.10 |
-| Internal Network | LabNet-Internal |
-| Internet Adapter | NAT-Internet |
-| Domain Users | 1,000 |
+| Domain Controller | DC01 – Windows Server 2022 |
+| Client | Windows 11 domain-joined workstation |
+| Domain | `mydomain.local` |
+| NetBIOS Name | `MYDOMAIN` |
+| Domain Controller IP | `192.168.10.10` |
+| DNS Server | `192.168.10.10` |
+| Virtual Network | NAT + Internal Network |
+| Domain Users | Approximately 1,000 |
 
-## Technologies
+## Key Implementations
 
-- Windows Server 2022
-- Active Directory Domain Services (AD DS)
-- Active Directory Users and Computers (ADUC)
-- DNS and DHCP
-- Global Security Groups
-- Organizational Units (OUs)
-- Group Policy
-- PowerShell
-- Oracle VirtualBox
-- Windows 11 Enterprise
-- SMB Network Shares
-- NTFS Permissions
-- User Account Control (UAC)
-
-## Project Progress
-
-### Completed
-
-- Configured virtual machines and virtual networking.
-- Configured the domain controller's network settings.
-- Installed Active Directory Domain Services.
-- Promoted the server to a domain controller.
-- Created the `mydomain.local` domain.
-- Configured DNS.
-- Created a separate administrative account.
-- Created 1,000 domain user accounts using PowerShell.
-- Joined a Windows client to the domain.
-- Created a departmental Organizational Unit structure for IT, HR, Finance, and Sales.
-- Created a dedicated Workstations OU and Security Groups OU.
+**Active Directory & User Administration**
+- Installed and configured Active Directory Domain Services and DNS.
+- Created the `mydomain.local` domain and promoted DC01 to a domain controller.
+- Used PowerShell to automate the creation of approximately 1,000 domain user accounts.
+- Organized users into departmental Organizational Units (OUs).
 - Created four Global Security Groups: `GG_IT`, `GG_HR`, `GG_Finance`, and `GG_Sales`.
-- Organized selected domain users into their respective departmental OUs.
-- Assigned departmental users to their corresponding security groups.
-- Created four departmental shared folders on DC01: IT, HR, Finance, and Sales.
-- Configured NTFS permissions using department-specific security groups.
-- Configured network shares using Advanced Sharing and SMB.
-- Tested departmental access from the Windows 11 domain-joined client.
-- Verified that authorized users could access their department's share while unauthorized users were denied access.
-- Troubleshot administrative file access using PowerShell and UAC elevation.
 
-### In Progress
+**Group Policy Management**
 
-- Implementing and testing Group Policy Objects (GPOs).
-- Moving the Windows client computer account into the Workstations OU.
-- Configuring centralized workstation policies.
-- Developing additional administrative PowerShell scripts.
-- Expanding user and computer administration scenarios.
-- Continuing to test and troubleshoot the environment.
+Implemented four Group Policy Objects:
 
-## Repository Structure
+1. **Domain Password and Account Policies** – Configured password requirements and account lockout settings.
+2. **Workstation Security Baseline** – Configured Windows Firewall, Microsoft Defender, inactivity locking, and removable storage restrictions.
+3. **Department Drive Mapping** – Automatically mapped department network drives using security group-based Item-Level Targeting.
+4. **Folder Redirection** – Centralized user Documents folders on the domain controller.
 
-```text
-active-directory-homelab/
-│
-├── docs/
-│   ├── 1-lab-overview.md
-│   ├── 2-network-setup.md
-│   ├── 3-active-directory-setup.md
-│   ├── 4-user-creation-domain-join.md
-│   ├── 5-organizational-units-and-groups.md
-│   ├── 6-group-policy.md
-│   ├── 7-file-sharing-permissions.md
-│   └── 8-troubleshooting.md
-│
-├── powershell/
-│
-├── screenshots/
-│
-└── README.md
-```
+**File Sharing & Access Control**
+- Created department-specific SMB network shares.
+- Configured share and NTFS permissions using Active Directory security groups.
+- Tested authorized and unauthorized access between departments.
+- Verified centralized document storage through Folder Redirection.
 
-## Learning Outcomes
+**Troubleshooting**
+- Resolved department drive mapping issues by correcting security group selection in Group Policy Item-Level Targeting.
+- Investigated an administrator Access Denied issue using `whoami /groups` and identified UAC-related deny-only group memberships.
 
-Through this project, I have gained hands-on experience with:
+## Screenshots
 
-- Deploying and configuring Windows Server 2022 in a virtualized environment.
-- Installing and managing Active Directory Domain Services.
-- Creating and managing domain users and administrative accounts.
-- Organizing users and computers using Organizational Units.
-- Creating Global Security Groups and managing group membership.
-- Configuring DNS and domain-joined Windows clients.
-- Managing NTFS and network share permissions.
-- Implementing group-based access control using the principle of least privilege.
-- Testing authorized and unauthorized access to departmental network shares.
-- Using PowerShell to automate user creation and verify group membership.
-- Troubleshooting Windows permissions and User Account Control.
+Selected screenshots from the completed lab:
 
-Detailed configuration steps, testing results, PowerShell scripts, and screenshots are maintained throughout the repository.
+### Active Directory Environment
 
-## Future Improvements
+![VirtualBox Lab Environment](screenshot/01-virtualbox-lab.png)
 
-- Implement Group Policy Objects for centralized user and workstation management.
-- Configure password and account lockout policies.
-- Deploy workstation restrictions through Group Policy.
-- Explore additional PowerShell automation.
-- Expand the lab with additional users, computers, and administrative scenarios.
+### Organizational Units and Security Groups
+
+![Active Directory OU Structure](screenshot/07-ou-structure.png)
+
+### Group Policy Configuration
+
+![Workstation Security Baseline](screenshot/16-workstation-security-baseline.png)
+
+### Folder Redirection
+
+![Folder Redirection Verification](screenshot/27-folder-redirection-test.png)
+
+## Documentation
+
+Detailed implementation steps, configurations, verification commands, and screenshots are available in the following guides:
+
+| Document | Description |
+|---|---|
+| [01 - Lab Overview](documents/1-lab-overview.md) | Project purpose, architecture, and domain information |
+| [02 - Virtual Machine and Network Setup](documents/2-network-setup.md) | VirtualBox configuration and network setup |
+| [03 - Active Directory and DNS Setup](documents/3-active-directory-setup.md) | Domain controller deployment and DNS |
+| [04 - User Creation and Domain Join](documents/4-user-creation-domain-join.md) | PowerShell user provisioning and domain joining |
+| [05 - Organizational Units and Security Groups](documents/5-organizational-units-and-groups.md) | OU structure and department security groups |
+| [06 - Group Policy Management](documents/6-group-policy.md) | Four GPO implementations and verification |
+| [07 - File Sharing and Permissions](documents/7-file-sharing-permissions.md) | SMB shares, NTFS permissions, and access testing |
+| [08 - Troubleshooting](documents/8-troubleshooting.md) | Troubleshooting scenarios and resolutions |
+
+## Skills Demonstrated
+
+- Windows Server 2022 administration
+- Active Directory user and computer management
+- PowerShell scripting and automation
+- DNS and TCP/IP fundamentals
+- Organizational Units and security group management
+- Group Policy configuration and troubleshooting
+- SMB file sharing and NTFS permissions
+- Windows client domain joining and administration
+- Technical troubleshooting and documentation
+
+---
+
+*The initial lab setup was based on a Josh Madakor Active Directory homelab tutorial. Additional configurations, testing, troubleshooting, and documentation were completed as part of this project.*
